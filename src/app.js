@@ -8,7 +8,7 @@ const KEY = "triplan:v1";
 const FIGMAP = {
   "LH-Bankdrücken": "bench", "KH-Bankdrücken": "bench", "French Press": "bench",
   Ausfallschritt: "lunge", "KH-Squat": "squat", Kreuzheben: "hinge", "Rumänisches Kreuzheben": "hinge",
-  "Wadenheben einbeinig, langsam": "calf", "Eversion gegen Widerstand": "evers",
+  "Wadenheben einbeinig, langsam": "calf", "Einbeiniger Balance-Stand": "calf",
   "KH-Rudern vorgebeugt": "row", "KH-Rudern einarmig": "row", Außenrotation: "rot",
   "KH-Schulterdrücken sitzend": "ohp", "Russian Twist": "twist", Seitstütz: "plank",
   "Beinheben liegend": "legraise", "KH-Crunch": "crunch", "KH-Curls": "curl", "Hammer-Curls": "curl",
@@ -38,7 +38,7 @@ function banners(w) {
   if (w === 1) B.push(["swim", "Woche 1 = Einrichten + Testen.", "XXPRO aufbauen (Firmware-Update, 11-fach-Kassette, 142×12-Adapter), FR255 in Kinomap als HF-Sensor koppeln. Do Lauftest, Fr Ramp-Test, Sa CSS-Test – danach oben eintragen."]);
   if (wk.typ === "t" && w > 1) B.push(["swim", "Testwoche.", "Do Lauftest, Fr Ramp-Test, Sa CSS-Test. Neue Werte eintragen – alle Zonen passen sich an."]);
   if (wk.typ === "e") B.push(["rest", "Entlastungswoche.", "Umfang deutlich runter, Intensität nur kurz. Hier wird die Anpassung der letzten drei Wochen eingefahren – nichts nachholen." + (w === 32 ? " Fr Ramp-Test und Sa CSS-Test für die letzten Zonen vor Xanten." : "")]);
-  if (wk.typ === "r") B.push(["rest", "Regeneration nach dem Rennen.", "Nur locker. Kein Mo-Lauf, Kraft in der leichten Version."]);
+  if (wk.typ === "r") B.push(["rest", "Regeneration nach dem Rennen.", "Nur locker, Kraft in der leichten Version."]);
   if (wk.typ === "tp") B.push(["rest", "Taper.", "Umfang runter, kurze Schärfe bleibt. Müde Beine in dieser Woche sind normal – die Frische kommt zum Renntag."]);
   if (wk.so.race) B.push(["race", "Rennwoche: " + RACES[wk.so.race].name + ".", "Alles kurz und aktivierend, GK-B entfällt, GK-A nur leicht. Schlaf und Essen sind jetzt das Training."]);
   if (w === 3 || w === 4) B.push(["rest", "Feiertage.", "Tage verschieben ist ok – Reihenfolge beibehalten, Dienstag bleibt frei, nichts doppelt nachholen."]);

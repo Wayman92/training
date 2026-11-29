@@ -18,7 +18,7 @@ const PHASES = {
 };
 
 /* typ: n normal · e Entlastung · t Testwoche · r Regeneration · tp Taper · hm/sp/ol Rennwoche
-   mo: Laufminuten vor GK-A (0 = kein Lauf)
+   mo: (nicht mehr genutzt – Mo ist nur 5' Rad + GK-A)
    mi: {m, cad?, fw?, act?}   Rad locker (fw = Freiwasser-Alternative)
    do: Lauf-Qualität  {k:test|thr|hm|km|easy|act, ...}
    fr: Rad Fr         {k:lo|ramp|thr|vo2|sst|race|mob, r, m, p}
@@ -124,7 +124,7 @@ function ankleBlock(w) {
   if (wk.ph === "B")
     return [
       { ss: "Sprunggelenk × Finisher", name: "Wadenheben einbeinig, langsam", sets: "3 × 10 · 3 s hoch, 3 s runter" },
-      { ss: null, name: "Eversion gegen Widerstand", sets: "3 × 12 je Seite" },
+      { ss: null, name: "Einbeiniger Balance-Stand", sets: "3 × 30 s je Seite, auf Kissen/Pad" },
       { ss: null, name: "Farmers Walk", sets: "3 × 40 m" },
     ];
   return [
@@ -252,7 +252,7 @@ function runQuality(w, Z) {
 
 function bikeFri(w, Z) {
   const f = WEEKS[w - 1].fr;
-  if (f.k === "lo") return { title: "Rad locker 20'", dur: 20, sub: "Warm-up vor GK-B", steps: ["20' locker @ " + bikeTarget(Z, "z2")], note: "Danach direkt die Kraft." };
+  if (f.k === "lo") return null; // nur 5' Rad zum Aufwärmen, steht bei GK-B
   if (f.k === "ramp") return { title: "Ramp-Test (FTP)", dur: 30, sub: "Rad-Zonen bestimmen", steps: ["10' locker einfahren", "Ramp-Test in Kinomap/Zwift: Widerstand steigt jede Minute, fahren bis nichts mehr geht", "5' ausfahren"], note: "FTP ≈ 75 % der besten 1-Minuten-Leistung (die App rechnet das meist selbst aus). Wert oben eintragen. Danach nur GK-B in der kurzen Version." };
   if (f.k === "mob") return { title: "Rad locker 30' + Mobility", dur: 45, sub: "Rennwoche: GK-B entfällt", steps: ["30' locker @ " + bikeTarget(Z, "z2") + ", 3 × 30'' zügig", "15' Mobility: Hüftbeuger, Brustwirbelsäule, Waden"], note: "Kraft fällt in der Rennwoche bewusst aus – Frische schlägt Erhaltungsreiz." };
   const dur = 8 + f.r * f.m + (f.r - 1) * f.p + 4;
@@ -322,9 +322,11 @@ function buildUnits(w, Z) {
   const U = [];
   const add = (day, id, tag, col, o) => U.push(Object.assign({ day, id, tag, col }, o));
   // Mo
-  if (wk.mo) add("Mo", "mo-run", "Lauf", COL.lauf, { title: "Lockerer Lauf " + wk.mo + "'", dur: wk.mo, sub: "@ " + Z.run.locker + "/km · vor GK-A", steps: [wk.mo + "' locker – dient als Aufwärmen"], note: "" });
+  // GK-Dauer realistisch: 4 Supersätze + Finisher ≈ 55 min mit 3 Sätzen, ≈ 40 min mit 2 Sätzen
+  const gkDur = (n) => (n === 3 ? 55 : 40);
+  const WARM = "5' Rad locker zum Aufwärmen, danach die Supersätze";
   const nA = gkSets(w, "A");
-  add("Mo", "mo-gk", "Kraft", COL.kraft, { title: "Ganzkörper A", dur: nA === 3 ? 35 : 25, sub: nA + " Sätze · Beine-Schwerpunkt (Di ist frei)", ex: gkEx(w, "A"), note: "Supersätze: Übung 1 und 2 im Wechsel, 60–90'' Pause nach dem Paar." });
+  add("Mo", "mo-gk", "Kraft", COL.kraft, { title: "Ganzkörper A", dur: 5 + gkDur(nA), sub: nA + " Sätze · Beine-Schwerpunkt (Di ist frei)", steps: [WARM], ex: gkEx(w, "A"), note: "Supersätze: Übung 1 und 2 im Wechsel, 60–90'' Pause nach dem Paar." });
   // Mi
   const mi = wk.mi;
   add("Mi", "mi-bike", "Rad", COL.rad, {
@@ -335,9 +337,10 @@ function buildUnits(w, Z) {
   // Do
   add("Do", "do-run", "Lauf", COL.lauf, runQuality(w, Z));
   // Fr
-  add("Fr", "fr-bike", "Rad", COL.rad, bikeFri(w, Z));
+  const frBike = bikeFri(w, Z); // null = kein eigenes Rad, nur 5' Aufwärmen vor GK-B
+  if (frBike) add("Fr", "fr-bike", "Rad", COL.rad, frBike);
   const nB = gkSets(w, "B");
-  if (nB) add("Fr", "fr-gk", "Kraft", COL.kraft, { title: "Ganzkörper B", dur: nB === 3 ? 40 : 25, sub: nB + " Sätze · Beine moderat, Core-Finisher", ex: gkEx(w, "B"), note: "Beine nur moderat – Samstag und Sonntag kommen die langen Einheiten. Schulter schonen fürs Schwimmen." });
+  if (nB) add("Fr", "fr-gk", "Kraft", COL.kraft, Object.assign({ title: "Ganzkörper B", dur: (frBike ? 0 : 5) + gkDur(nB), sub: nB + " Sätze · Beine moderat, Core-Finisher", ex: gkEx(w, "B"), note: "Beine nur moderat – Samstag und Sonntag kommen die langen Einheiten. Schulter schonen fürs Schwimmen." }, frBike ? {} : { steps: [WARM] }));
   // Sa
   add("Sa", "sa-swim", "Schwimmen", COL.schwimm, swimSa(w, Z));
   add("Sa", "sa-bike", "Rad", COL.rad, bikeLong(w, Z));
