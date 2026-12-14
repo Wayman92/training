@@ -35,17 +35,23 @@ function banners(w) {
   const wk = WEEKS[w - 1], B = [];
   const prev = WEEKS[w - 2];
   if (!prev || prev.ph !== wk.ph) B.push(["phasebn", "Neue Phase: " + PHASES[wk.ph].name + ".", PHASES[wk.ph].text]);
-  if (w === 1) B.push(["swim", "Woche 1 = Einrichten + Testen.", "XXPRO aufbauen (Firmware-Update, 11-fach-Kassette, 142×12-Adapter), FR255 in Kinomap als HF-Sensor koppeln. Do Lauftest, Fr Ramp-Test, Sa CSS-Test – danach oben eintragen."]);
-  if (wk.typ === "t" && w > 1) B.push(["swim", "Testwoche.", "Do Lauftest, Fr Ramp-Test, Sa CSS-Test. Neue Werte eintragen – alle Zonen passen sich an."]);
-  if (wk.typ === "e") B.push(["rest", "Entlastungswoche.", "Umfang deutlich runter, Intensität nur kurz. Hier wird die Anpassung der letzten drei Wochen eingefahren – nichts nachholen." + (w === 32 ? " Fr Ramp-Test und Sa CSS-Test für die letzten Zonen vor Xanten." : "")]);
+  if (w === 1) B.push(["rest", "Krank – Woche ausgefallen.", "Nichts nachholen. Weiter geht es mit dem Wiedereinstieg in Woche 2."]);
+  if (w === 2) B.push(["rest", "Wiedereinstieg nach Krankheit.", "Alles locker, keine Intensität, Kraft mit 2 Sätzen und etwa 70–80 % der üblichen Gewichte. Fühlt sich eine Einheit zäh an oder ist der Puls bei lockerem Tempo ungewöhnlich hoch: kürzen oder auslassen. Bei Fieber oder Beschwerden im Brustkorb pausieren."]);
+  if (w === 2) B.push(["swim", "Trainer einrichten.", "XXPRO mit 11-fach-Kassette und 142×12-Adapter, Firmware-Update über die ThinkRider-App, dann in ROUVY koppeln. FR255: „Herzfrequenz übertragen“ starten und in ROUVY als HF-Sensor wählen."]);
+  if (w === 3) B.push(["rest", "Weihnachten.", "Noch locker, ohne Tests. Tage verschieben ist ok – Dienstag bleibt frei, nichts doppelt nachholen."]);
+  if (w === 4) B.push(["swim", "Testwoche über Silvester.", "Do 31.12. Lauftest, Fr 01.01. Ramp-Test auf dem XXPRO, Sa 02.01. CSS-Test im Bad. Innerhalb der Woche verschieben ist ok. Danach Schwellenpace, Schwellen-HF, FTP und CSS oben eintragen – ab dann stehen bei jeder Einheit deine Werte."]);
+  if (wk.typ === "t" && w > 4) B.push(["swim", "Testwoche.", "Do Lauftest, Fr Ramp-Test, Sa CSS-Test. Neue Werte eintragen – alle Zonen passen sich an."]);
+  if (wk.typ === "e") B.push(["rest", "Entlastungswoche.", "Umfang deutlich runter, Intensität nur kurz. Hier wird die Anpassung der letzten Wochen eingefahren – nichts nachholen." + (wk.tests ? " Di CSS-Test und Do Ramp-Test für die letzten Zonen vor Xanten." : "")]);
   if (wk.typ === "r") B.push(["rest", "Regeneration nach dem Rennen.", "Nur locker, Kraft in der leichten Version."]);
   if (wk.typ === "tp") B.push(["rest", "Taper.", "Umfang runter, kurze Schärfe bleibt. Müde Beine in dieser Woche sind normal – die Frische kommt zum Renntag."]);
-  if (wk.so.race) B.push(["race", "Rennwoche: " + RACES[wk.so.race].name + ".", "Alles kurz und aktivierend, GK-B entfällt, GK-A nur leicht. Schlaf und Essen sind jetzt das Training."]);
-  if (w === 3 || w === 4) B.push(["rest", "Feiertage.", "Tage verschieben ist ok – Reihenfolge beibehalten, Dienstag bleibt frei, nichts doppelt nachholen."]);
+  const rc = raceOf(w);
+  if (rc && !isFree(w)) B.push(["race", "Rennwoche: " + RACES[rc].name + ".", "Alles kurz und aktivierend, GK-B entfällt, GK-A nur leicht. Schlaf und Essen sind jetzt das Training."]);
+  if (rc && isFree(w)) B.push(["race", "Rennwoche: " + RACES[rc].name + ".", "Freitag ist frei statt Sonntag. Alles kurz und aktivierend, GK-B entfällt, GK-A nur leicht. Schlaf und Essen sind jetzt das Training."]);
+  if (wk.sim) B.push(["swim", "Renn-Simulation am Mittwoch.", "Schwimmen, Rad und Lauf direkt hintereinander, mit Wechseln, Renn-Verpflegung und Material wie in Xanten. Notiere, was nicht passt."]);
   if (w === 14) B.push(["swim", "Ab jetzt Samstag draußen, wenn das Wetter passt.", "Indoor bleibt die Ausweichlösung mit max. ~100'."]);
   if (w === 16) B.push(["rest", "Ostern.", "Fällt in die Entlastungswoche. Wenn du verreist: Laufschuhe reichen, Rad und Schwimmen dürfen ausfallen."]);
   if (w === 17) B.push(["swim", "Koppelläufe starten.", "Direkt nach dem Rad loslaufen, Schuhe vorher bereitstellen. Die ersten Minuten fühlen sich schwer an – genau das trainierst du."]);
-  if (w === 26) B.push(["swim", "Freiwasser-Saison.", "Mittwochs optional Freiwasser mit Neo statt Rad – das ist deine zweite Schwimmeinheit und der größte Hebel fürs Schwimmen. Nie allein, Boje mitnehmen."]);
+  if (w === FREE_FROM) B.push(["swim", "Neue Wochenstruktur ab 31.05.", "Keine Bürotage mehr: Sonntag ist jetzt Ruhetag, der Dienstag wird Trainingstag. Die langen Einheiten liegen unter der Woche (Mi Rad lang + Koppel, Fr Longrun), Samstag ist kurz. Höchstens 2,5 h pro Tag. Schwimmen dienstags, jede zweite Woche zusätzlich samstags als Schwimm-Rad-Koppel – gern im Freiwasser, nie allein, Boje mitnehmen."]);
   if (w === 27) B.push(["race", "Datum Bocholt prüfen.", "Ausgeschrieben ist „Mitte Juni“. Liegt das Rennen eine Woche später, sag Bescheid – dann verschiebe ich Taper und Rennwoche."]);
   return B;
 }
@@ -60,10 +66,11 @@ function Bars({ loads, week, onPick }) {
   return h("div", { className: "bars", role: "group", "aria-label": "Wochenumfang" },
     loads.map((l, i) => {
       const wk = WEEKS[i];
-      const race = wk.so.race ? RACES[wk.so.race].short : null;
+      const rc = raceOf(i + 1);
+      const race = rc ? RACES[rc].short : null;
       return h("button", {
-        key: i, className: "bar" + (i + 1 === week ? " on" : "") + (["e", "r", "tp"].includes(wk.typ) ? " rest" : ""),
-        title: "Woche " + (i + 1) + ": " + hrs(l.total) + " h" + (race ? " · " + RACES[wk.so.race].name : ""),
+        key: i, className: "bar" + (i + 1 === week ? " on" : "") + (["e", "r", "tp", "k"].includes(wk.typ) ? " rest" : ""),
+        title: "Woche " + (i + 1) + ": " + hrs(l.total) + " h" + (race ? " · " + RACES[rc].name : ""),
         "aria-label": "Woche " + (i + 1), onClick: () => onPick(i + 1),
       },
         race && h("span", { className: "raceMark" }, race),
@@ -180,7 +187,7 @@ function App() {
       if (!du.length) return h("div", { key: d, className: "day" }, h("p", { className: "groupLabel" }, label), h("div", { className: "restday" }, "Trainingsfrei"));
       const mins = du.reduce((a, u) => a + u.dur, 0);
       return h("div", { key: d, className: "day" },
-        h("p", { className: "groupLabel" }, label, h("span", null, fmtTime(mins) + (d === "Mi" ? " · locker" : ""))),
+        h("p", { className: "groupLabel" }, label, h("span", null, fmtTime(mins) + (d === "Mi" && !isFree(w) ? " · locker" : "") + (d === "Sa" && isFree(w) ? " · kurz" : ""))),
         du.map((u) => h(Unit, {
           key: u.id, u, done: !!st.ticks[w + ":" + u.id], open: !!open[w + ":" + u.id],
           onTick: () => tick(u.id), onToggle: () => setOpen(Object.assign({}, open, { [w + ":" + u.id]: !open[w + ":" + u.id] })),
