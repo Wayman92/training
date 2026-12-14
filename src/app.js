@@ -35,12 +35,11 @@ function banners(w) {
   const wk = WEEKS[w - 1], B = [];
   const prev = WEEKS[w - 2];
   if (!prev || prev.ph !== wk.ph) B.push(["phasebn", "Neue Phase: " + PHASES[wk.ph].name + ".", PHASES[wk.ph].text]);
-  if (w === 1) B.push(["rest", "Krank – Woche ausgefallen.", "Nichts nachholen. Weiter geht es mit dem Wiedereinstieg in Woche 2."]);
-  if (w === 2) B.push(["rest", "Wiedereinstieg nach Krankheit.", "Alles locker, keine Intensität, Kraft mit 2 Sätzen und etwa 70–80 % der üblichen Gewichte. Fühlt sich eine Einheit zäh an oder ist der Puls bei lockerem Tempo ungewöhnlich hoch: kürzen oder auslassen. Bei Fieber oder Beschwerden im Brustkorb pausieren."]);
-  if (w === 2) B.push(["swim", "Trainer einrichten.", "XXPRO mit 11-fach-Kassette und 142×12-Adapter, Firmware-Update über die ThinkRider-App, dann in ROUVY koppeln. FR255: „Herzfrequenz übertragen“ starten und in ROUVY als HF-Sensor wählen."]);
-  if (w === 3) B.push(["rest", "Weihnachten.", "Noch locker, ohne Tests. Tage verschieben ist ok – Dienstag bleibt frei, nichts doppelt nachholen."]);
-  if (w === 4) B.push(["swim", "Testwoche über Silvester.", "Do 31.12. Lauftest, Fr 01.01. Ramp-Test auf dem XXPRO, Sa 02.01. CSS-Test im Bad. Innerhalb der Woche verschieben ist ok. Danach Schwellenpace, Schwellen-HF, FTP und CSS oben eintragen – ab dann stehen bei jeder Einheit deine Werte."]);
-  if (wk.typ === "t" && w > 4) B.push(["swim", "Testwoche.", "Do Lauftest, Fr Ramp-Test, Sa CSS-Test. Neue Werte eintragen – alle Zonen passen sich an."]);
+  if (w === 1) B.push(["rest", "Wiedereinstieg nach Krankheit.", "Alles locker, keine Intensität, Kraft mit 2 Sätzen und etwa 70–80 % der üblichen Gewichte. Fühlt sich eine Einheit zäh an oder ist der Puls bei lockerem Tempo ungewöhnlich hoch: kürzen oder auslassen. Bei Fieber oder Beschwerden im Brustkorb pausieren."]);
+  if (w === 1) B.push(["swim", "Trainer einrichten.", "XXPRO mit 11-fach-Kassette und 142×12-Adapter, Firmware-Update über die ThinkRider-App, dann in ROUVY koppeln. FR255: „Herzfrequenz übertragen“ starten und in ROUVY als HF-Sensor wählen."]);
+  if (w === 2) B.push(["rest", "Weihnachten.", "Noch locker, ohne Tests. Tage verschieben ist ok – Dienstag bleibt frei, nichts doppelt nachholen."]);
+  if (w === 3) B.push(["swim", "Testwoche über Silvester.", "Do 31.12. Lauftest, Fr 01.01. Ramp-Test auf dem XXPRO, Sa 02.01. CSS-Test im Bad. Innerhalb der Woche verschieben ist ok. Danach Schwellenpace, Schwellen-HF, FTP und CSS oben eintragen – ab dann stehen bei jeder Einheit deine Werte."]);
+  if (wk.typ === "t" && w > 3) B.push(["swim", "Testwoche.", "Do Lauftest, Fr Ramp-Test, Sa CSS-Test. Neue Werte eintragen – alle Zonen passen sich an."]);
   if (wk.typ === "e") B.push(["rest", "Entlastungswoche.", "Umfang deutlich runter, Intensität nur kurz. Hier wird die Anpassung der letzten Wochen eingefahren – nichts nachholen." + (wk.tests ? " Di CSS-Test und Do Ramp-Test für die letzten Zonen vor Xanten." : "")]);
   if (wk.typ === "r") B.push(["rest", "Regeneration nach dem Rennen.", "Nur locker, Kraft in der leichten Version."]);
   if (wk.typ === "tp") B.push(["rest", "Taper.", "Umfang runter, kurze Schärfe bleibt. Müde Beine in dieser Woche sind normal – die Frische kommt zum Renntag."]);
@@ -48,11 +47,11 @@ function banners(w) {
   if (rc && !isFree(w)) B.push(["race", "Rennwoche: " + RACES[rc].name + ".", "Alles kurz und aktivierend, GK-B entfällt, GK-A nur leicht. Schlaf und Essen sind jetzt das Training."]);
   if (rc && isFree(w)) B.push(["race", "Rennwoche: " + RACES[rc].name + ".", "Freitag ist frei statt Sonntag. Alles kurz und aktivierend, GK-B entfällt, GK-A nur leicht. Schlaf und Essen sind jetzt das Training."]);
   if (wk.sim) B.push(["swim", "Renn-Simulation am Mittwoch.", "Schwimmen, Rad und Lauf direkt hintereinander, mit Wechseln, Renn-Verpflegung und Material wie in Xanten. Notiere, was nicht passt."]);
-  if (w === 14) B.push(["swim", "Ab jetzt Samstag draußen, wenn das Wetter passt.", "Indoor bleibt die Ausweichlösung mit max. ~100'."]);
-  if (w === 16) B.push(["rest", "Ostern.", "Fällt in die Entlastungswoche. Wenn du verreist: Laufschuhe reichen, Rad und Schwimmen dürfen ausfallen."]);
-  if (w === 17) B.push(["swim", "Koppelläufe starten.", "Direkt nach dem Rad loslaufen, Schuhe vorher bereitstellen. Die ersten Minuten fühlen sich schwer an – genau das trainierst du."]);
+  if (w === 13) B.push(["swim", "Ab jetzt Samstag draußen, wenn das Wetter passt.", "Indoor bleibt die Ausweichlösung mit max. ~100'."]);
+  if (w === 15) B.push(["rest", "Ostern.", "Fällt in die Entlastungswoche. Wenn du verreist: Laufschuhe reichen, Rad und Schwimmen dürfen ausfallen."]);
+  if (w === 16) B.push(["swim", "Koppelläufe starten.", "Direkt nach dem Rad loslaufen, Schuhe vorher bereitstellen. Die ersten Minuten fühlen sich schwer an – genau das trainierst du."]);
   if (w === FREE_FROM) B.push(["swim", "Neue Wochenstruktur ab 31.05.", "Keine Bürotage mehr: Sonntag ist jetzt Ruhetag, der Dienstag wird Trainingstag. Die langen Einheiten liegen unter der Woche (Mi Rad lang + Koppel, Fr Longrun), Samstag ist kurz. Höchstens 2,5 h pro Tag. Schwimmen dienstags, jede zweite Woche zusätzlich samstags als Schwimm-Rad-Koppel – gern im Freiwasser, nie allein, Boje mitnehmen."]);
-  if (w === 27) B.push(["race", "Datum Bocholt prüfen.", "Ausgeschrieben ist „Mitte Juni“. Liegt das Rennen eine Woche später, sag Bescheid – dann verschiebe ich Taper und Rennwoche."]);
+  if (w === 26) B.push(["race", "Datum Bocholt prüfen.", "Ausgeschrieben ist „Mitte Juni“. Liegt das Rennen eine Woche später, sag Bescheid – dann verschiebe ich Taper und Rennwoche."]);
   return B;
 }
 
@@ -146,7 +145,14 @@ function App() {
   useEffect(() => {
     let s = null;
     try { const r = store.get(KEY); if (r && r.value) s = JSON.parse(r.value); } catch (e) {}
-    setSt(Object.assign({ week: currentWeek() || 1, ticks: {}, weights: {}, inp: { thr: "5:40" } }, s || {}));
+    // v2: Plan beginnt am 14.12. statt 07.12. → gespeicherte Haken eine Woche nach vorn
+    if (s && !s.v) {
+      const t = {};
+      Object.keys(s.ticks || {}).forEach((k) => { const [wn, id] = [parseInt(k, 10), k.slice(k.indexOf(":") + 1)]; if (wn > 1) t[wn - 1 + ":" + id] = s.ticks[k]; });
+      s = Object.assign({}, s, { ticks: t, week: currentWeek() || 1, v: 2 });
+      try { store.set(KEY, JSON.stringify(s)); } catch (e) {}
+    }
+    setSt(Object.assign({ week: currentWeek() || 1, ticks: {}, weights: {}, inp: { thr: "5:40" }, v: 2 }, s || {}));
   }, []);
   const save = (n) => { setSt(n); try { store.set(KEY, JSON.stringify(n)); } catch (e) {} };
   if (!st) return h("div", { className: "wrap" }, h("div", { className: "loading" }, "Plan wird geladen …"));

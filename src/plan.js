@@ -3,8 +3,8 @@
    Lesbare Quelle. index.html wird per build.py daraus erzeugt.
    ===================================================================== */
 
-const START = new Date(2026, 11, 7); // Mo 07.12.2026 = Woche 1
-const FREE_FROM = 26; // ab Mo 31.05.2027: keine Bürotage, So frei, bis 2,5 h/Tag
+const START = new Date(2026, 11, 14); // Mo 14.12.2026 = Woche 1
+const FREE_FROM = 25; // ab Mo 31.05.2027: keine Bürotage, So frei, bis 2,5 h/Tag
 const RACES = {
   hm: { name: "Halbmarathon Duisburg", date: "So 02.05.2027", short: "HM" },
   sp: { name: "Sprint Bocholt (Aasee)", date: "So 13.06.2027 – Datum vorläufig", short: "S" },
@@ -19,7 +19,7 @@ const PHASES = {
 };
 
 /* ---------------------------------------------------------------------
-   Wochen 1–25 (Bürozeit): feste Tagesstruktur
+   Wochen 1–24 (Bürozeit): feste Tagesstruktur
      Mo 5' Rad + GK-A · Di frei · Mi Rad locker · Do Lauf-Qualität
      Fr Rad + GK-B · Sa Schwimmen + Rad lang (+ Koppel) · So Longrun
    typ: n normal · k Wiedereinstieg · e Entlastung · t Testwoche · r Regeneration
@@ -28,20 +28,18 @@ const PHASES = {
    sw: {k:css|tech|set|cont|race|easy, txt, m}  sa: {m, ins?, kop?, kopTxt?, act?}
    so: {m, ins?} | {race}
 
-   Wochen 26–39 (ohne Büro): days = { Mo:[…], … } mit Einheiten
+   Wochen 25–38 (ohne Büro): days = { Mo:[…], … } mit Einheiten
      runq (wie do) · lr Longrun · bikeE locker · bikeQ (wie fr, x = Zusatzminuten locker)
      bikeL (wie sa) · kop Koppellauf · swim (wie sw, kop = Schwimm-Rad-Koppel)
      gkA / gkB · race
    --------------------------------------------------------------------- */
 const WEEKS = [
-  // ---------- Phase Basis (W1–W12) ----------
-  // W1 07.12. – krank, ausgefallen (Inhalt = leichte Woche)
+  // ---------- Phase Basis (W1–W11) ----------
+  // W1 14.12. – Wiedereinstieg, ohne Intensität
   { ph: "B", typ: "k", mi: { m: 40 }, do: { k: "easy", m: 30 }, fr: { k: "lo" }, sw: { k: "easy", txt: "Technik 6×50 + 6×100 locker", m: 1200 }, sa: { m: 50 }, so: { m: 45 } },
-  // W2 14.12. – Wiedereinstieg, ohne Intensität
-  { ph: "B", typ: "k", mi: { m: 40 }, do: { k: "easy", m: 30 }, fr: { k: "lo" }, sw: { k: "easy", txt: "Technik 6×50 + 6×100 locker", m: 1200 }, sa: { m: 50 }, so: { m: 45 } },
-  // W3 21.12. – Weihnachten, locker
+  // W2 21.12. – Weihnachten, locker
   { ph: "B", typ: "k", mi: { m: 45 }, do: { k: "easy", m: 40, str: 1 }, fr: { k: "lo" }, sw: { k: "tech", txt: "6×100 Ausdauer, 20'' Pause", m: 1500 }, sa: { m: 60 }, so: { m: 55 } },
-  // W4 28.12. – Testwoche (Do 31.12. Lauf, Fr 01.01. Ramp, Sa 02.01. CSS)
+  // W3 28.12. – Testwoche (Do 31.12. Lauf, Fr 01.01. Ramp, Sa 02.01. CSS)
   { ph: "B", typ: "t", mi: { m: 45 }, do: { k: "test" }, fr: { k: "ramp" }, sw: { k: "css" }, sa: { m: 60 }, so: { m: 60 } },
   { ph: "B", typ: "n", mi: { m: 45 }, do: { k: "thr", r: 3, m: 8, p: 2 }, fr: { k: "lo" }, sw: { k: "tech", txt: "8×100 Ausdauer, 20'' Pause", m: 1700 }, sa: { m: 75 }, so: { m: 65 } },
   { ph: "B", typ: "n", mi: { m: 50 }, do: { k: "thr", r: 3, m: 10, p: 2 }, fr: { k: "lo" }, sw: { k: "tech", txt: "5×200 Ausdauer, 30'' Pause", m: 1800 }, sa: { m: 75, ins: { k: "tempo", r: 3, m: 8, p: 3 } }, so: { m: 70 } },
@@ -49,7 +47,7 @@ const WEEKS = [
   { ph: "B", typ: "e", mi: { m: 40 }, do: { k: "thr", r: 2, m: 10, p: 3 }, fr: { k: "lo" }, sw: { k: "easy", txt: "Technik + 6×100 locker", m: 1300 }, sa: { m: 60 }, so: { m: 60 } },
   { ph: "B", typ: "n", mi: { m: 55 }, do: { k: "thr", r: 2, m: 15, p: 3 }, fr: { k: "lo" }, sw: { k: "tech", txt: "4×300 Ausdauer, 30'' Pause", m: 1900 }, sa: { m: 85, ins: { k: "sst", r: 2, m: 15, p: 5 } }, so: { m: 80 } },
   { ph: "B", typ: "n", mi: { m: 60 }, do: { k: "thr", r: 3, m: 12, p: 2 }, fr: { k: "lo" }, sw: { k: "tech", txt: "3×400 Ausdauer, 40'' Pause", m: 2000 }, sa: { m: 90, ins: { k: "sst", r: 3, m: 12, p: 4 } }, so: { m: 85 } },
-  // ---------- Phase Aufbau · HM (W11–W21) ----------
+  // ---------- Phase Aufbau · HM (W10–W20) ----------
   { ph: "A", typ: "n", mi: { m: 60, cad: 1 }, do: { k: "thr", r: 4, m: 8, p: 2 }, fr: { k: "thr", r: 3, m: 5, p: 2 }, sw: { k: "set", txt: "10×100 @ CSS, 20'' Pause", m: 2100 }, sa: { m: 100, ins: { k: "sst", r: 2, m: 20, p: 5 } }, so: { m: 95 } },
   { ph: "A", typ: "e", mi: { m: 40 }, do: { k: "thr", r: 2, m: 10, p: 3 }, fr: { k: "lo" }, sw: { k: "easy", txt: "Technik + 6×100 locker", m: 1300 }, sa: { m: 70 }, so: { m: 70 } },
   { ph: "A", typ: "t", mi: { m: 50 }, do: { k: "test" }, fr: { k: "ramp" }, sw: { k: "css" }, sa: { m: 90 }, so: { m: 90 } },
@@ -61,13 +59,13 @@ const WEEKS = [
   { ph: "A", typ: "n", mi: { m: 60, cad: 1 }, do: { k: "hm", r: 1, m: 40, p: 0 }, fr: { k: "thr", r: 3, m: 6, p: 2 }, sw: { k: "set", txt: "4×400 @ CSS+3s, 40'' Pause", m: 2400 }, sa: { m: 150, ins: { k: "sst", r: 3, m: 15, p: 5 }, kop: 15 }, so: { m: 120, ins: "letzte 30' im HM-Tempo" } },
   { ph: "A", typ: "n", mi: { m: 60 }, do: { k: "thr", r: 2, m: 20, p: 3 }, fr: { k: "vo2", r: 4, m: 4, p: 2 }, sw: { k: "cont", txt: "1500 durchgehend, zweite Hälfte schneller", m: 2200 }, sa: { m: 120, kop: 10 }, so: { m: 90, ins: "3×10' HM-Tempo, 3' locker dazwischen" } },
   { ph: "A", typ: "hm", mi: { m: 40, act: 1 }, do: { k: "act", txt: "15' einlaufen · 3×5' HM-Tempo, 2' Trabpause · 10' auslaufen", dur: 39 }, fr: { k: "mob" }, sw: { k: "easy", txt: "1000 locker + 4×50 zügig", m: 1200 }, sa: { m: 45, act: 1 }, so: { race: "hm" } },
-  // ---------- Phase Tri-Aufbau · Sprint (W22–W27) ----------
+  // ---------- Phase Tri-Aufbau · Sprint (W21–W26) ----------
   { ph: "T", typ: "r", mi: { m: 45 }, do: { k: "easy", m: 35 }, fr: { k: "lo" }, sw: { k: "easy", txt: "Technik + 8×100 locker", m: 1500 }, sa: { m: 90 }, so: { m: 50 } },
   { ph: "T", typ: "n", mi: { m: 60 }, do: { k: "km", r: 5, d: 1, z: "10k", p: 2 }, fr: { k: "thr", r: 3, m: 6, p: 2 }, sw: { k: "set", txt: "10×100 @ CSS−2s, 20'' Pause", m: 2200 }, sa: { m: 120, ins: { k: "rsp", r: 3, m: 10, p: 5 }, kop: 15 }, so: { m: 75 } },
   { ph: "T", typ: "n", mi: { m: 60 }, do: { k: "km", r: 6, d: 0.8, z: "5k", p: 2 }, fr: { k: "vo2", r: 4, m: 4, p: 2 }, sw: { k: "set", txt: "Start-Simulation: 4×(50 hart + 150 @ CSS), 30'' Pause", m: 2200 }, sa: { m: 135, ins: { k: "rsp", r: 2, m: 15, p: 5 }, kop: 20 }, so: { m: 80 } },
   { ph: "T", typ: "n", mi: { m: 60 }, do: { k: "km", r: 3, d: 2, z: "10k", p: 3 }, fr: { k: "thr", r: 2, m: 8, p: 3 }, sw: { k: "race", txt: "500 im Sprint-Renntempo + 6×100 @ CSS", m: 2000 }, sa: { m: 90, ins: { txt: "Sprint-Simulation: 20 km bzw. ~40' im Wettkampftempo", k: "rsp" }, kop: 20, kopTxt: "erste 2 km im 5k-Tempo, dann locker" }, so: { m: 75 } },
   // ===== ab hier ohne Büro: So frei, lange Einheiten unter der Woche, Sa reduziert =====
-  // W26 31.05. – Taper Bocholt
+  // W25 31.05. – Taper Bocholt
   { ph: "T", typ: "tp", days: {
     Mo: [{ t: "runq", k: "km", r: 4, d: 1, z: "10k", p: 2 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "set", txt: "6×100 @ CSS + 4×50 schnell", m: 1800 }, { t: "bikeE", m: 45 }],
@@ -76,7 +74,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 50 }],
     Sa: [{ t: "bikeQ", k: "thr", r: 3, m: 5, p: 2 }],
   } },
-  // W27 07.06. – Rennwoche Sprint (Fr frei)
+  // W26 07.06. – Rennwoche Sprint (Fr frei)
   { ph: "T", typ: "sp", days: {
     Mo: [{ t: "runq", k: "act", txt: "15' einlaufen · 3×1 km im 5k-Tempo, 3' Trabpause · 10' auslaufen", dur: 47 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "easy", txt: "Freiwasser 20' mit Neo, wenn möglich – sonst 1000 locker + 4×50 Renntempo", m: 1000 }, { t: "bikeE", m: 40, act: 1 }],
@@ -85,8 +83,8 @@ const WEEKS = [
     Sa: [{ t: "swim", k: "easy", txt: "15' locker, Freiwasser wenn möglich – Neo testen", m: 600 }, { t: "bikeL", m: 20, act: 1 }, { t: "kop", m: 10, txt: "aktivierend, 3×30'' zügig" }],
     So: [{ t: "race", k: "sp" }],
   } },
-  // ---------- Phase Spezifisch · Olympisch (W28–W39) ----------
-  // W28 14.06. – Regeneration
+  // ---------- Phase Spezifisch · Olympisch (W27–W38) ----------
+  // W27 14.06. – Regeneration
   { ph: "S", typ: "r", days: {
     Mo: [{ t: "bikeE", m: 45 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "easy", txt: "Technik + 8×100 locker", m: 1500 }, { t: "bikeE", m: 45 }],
@@ -95,7 +93,7 @@ const WEEKS = [
     Fr: [{ t: "runq", k: "easy", m: 40 }],
     Sa: [{ t: "bikeE", m: 45 }],
   } },
-  // W29 21.06. – 2× Schwimmen
+  // W28 21.06. – 2× Schwimmen
   { ph: "S", typ: "n", days: {
     Mo: [{ t: "runq", k: "km", r: 6, d: 1, z: "10k", p: 2 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "cont", txt: "1500 durchgehend @ CSS+3s + 4×50 schnell", m: 2200 }, { t: "bikeE", m: 60 }],
@@ -104,7 +102,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 75 }],
     Sa: [{ t: "swim", kop: 1, k: "set", txt: "Freiwasser 30' mit Neo, wenn möglich – sonst 8×100 @ CSS, 20'' Pause", m: 1500 }, { t: "bikeQ", k: "thr", r: 2, m: 9, p: 3, x: 15 }],
   } },
-  // W30 28.06.
+  // W29 28.06.
   { ph: "S", typ: "n", days: {
     Mo: [{ t: "runq", k: "km", r: 3, d: 2, z: "10k", p: 3 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "set", txt: "3×500 @ CSS, 45'' Pause", m: 2200 }, { t: "bikeE", m: 60 }],
@@ -113,7 +111,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 80 }],
     Sa: [{ t: "bikeQ", k: "vo2", r: 4, m: 4, p: 2, x: 26 }],
   } },
-  // W31 05.07. – 2× Schwimmen
+  // W30 05.07. – 2× Schwimmen
   { ph: "S", typ: "n", days: {
     Mo: [{ t: "runq", k: "km", r: 2, d: 3, z: "10k", p: 3 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "set", txt: "4×50 Orientierung + 5×300 @ CSS, 30'' Pause", m: 2300 }, { t: "bikeE", m: 75 }],
@@ -122,7 +120,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 85 }],
     Sa: [{ t: "swim", kop: 1, k: "cont", txt: "Freiwasser 35' gleichmäßig mit Neo, wenn möglich – sonst 1500 durchgehend", m: 1500 }, { t: "bikeQ", k: "thr", r: 3, m: 6, p: 2, x: 20 }],
   } },
-  // W32 12.07. – Entlastung + Tests (CSS Di, Ramp Do)
+  // W31 12.07. – Entlastung + Tests (CSS Di, Ramp Do)
   { ph: "S", typ: "e", tests: 1, days: {
     Mo: [{ t: "runq", k: "easy", m: 40, str: 1 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "css" }, { t: "bikeE", m: 45 }],
@@ -131,7 +129,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 60 }],
     Sa: [{ t: "bikeE", m: 60 }],
   } },
-  // W33 19.07. – 2× Schwimmen
+  // W32 19.07. – 2× Schwimmen
   { ph: "S", typ: "n", days: {
     Mo: [{ t: "runq", k: "km", r: 5, d: 1, z: "vo2", p: 3 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "cont", txt: "1500 durchgehend im Renntempo (CSS+2s) + 4×50", m: 2200 }, { t: "bikeE", m: 75 }],
@@ -140,7 +138,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 85 }],
     Sa: [{ t: "swim", kop: 1, k: "race", txt: "Freiwasser 30' mit Neo, darin 3×5' im Renntempo – sonst 3×400 @ CSS", m: 1500 }, { t: "bikeQ", k: "vo2", r: 5, m: 3, p: 2, x: 25 }],
   } },
-  // W34 26.07.
+  // W33 26.07.
   { ph: "S", typ: "n", days: {
     Mo: [{ t: "runq", k: "km", r: 4, d: 1.5, z: "10k", p: 2 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "set", txt: "4×400 @ CSS, 40'' Pause", m: 2300 }, { t: "bikeE", m: 75 }],
@@ -149,7 +147,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 90 }],
     Sa: [{ t: "bikeQ", k: "rol", r: 2, m: 10, p: 2, x: 40 }],
   } },
-  // W35 02.08. – Renn-Simulation 1 (Mi)
+  // W34 02.08. – Renn-Simulation 1 (Mi)
   { ph: "S", typ: "n", sim: 1, days: {
     Mo: [{ t: "runq", k: "km", r: 6, d: 1, z: "10k", p: 2 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "set", txt: "6×200 @ CSS, 30'' Pause", m: 1800 }, { t: "bikeE", m: 75 }],
@@ -158,7 +156,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 80 }],
     Sa: [{ t: "bikeQ", k: "thr", r: 3, m: 6, p: 2, x: 30 }],
   } },
-  // W36 09.08. – Entlastung
+  // W35 09.08. – Entlastung
   { ph: "S", typ: "e", days: {
     Mo: [{ t: "runq", k: "thr", r: 2, m: 10, p: 3 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "easy", txt: "Technik + 8×100 locker", m: 1500 }, { t: "bikeE", m: 45 }],
@@ -167,7 +165,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 65 }],
     Sa: [{ t: "bikeE", m: 60 }],
   } },
-  // W37 16.08. – letzte Renn-Simulation (Mi)
+  // W36 16.08. – letzte Renn-Simulation (Mi)
   { ph: "S", typ: "n", sim: 1, days: {
     Mo: [{ t: "runq", k: "km", r: 4, d: 1.5, z: "10k", p: 2 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "set", txt: "8×100 @ CSS, 20'' Pause", m: 1800 }, { t: "bikeE", m: 60 }],
@@ -176,7 +174,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 75 }],
     Sa: [{ t: "bikeQ", k: "rol", r: 2, m: 10, p: 2, x: 26 }],
   } },
-  // W38 23.08. – Taper
+  // W37 23.08. – Taper
   { ph: "S", typ: "tp", days: {
     Mo: [{ t: "runq", k: "km", r: 4, d: 1, z: "10k", p: 2 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "set", txt: "6×200 @ CSS, 30'' Pause", m: 1800 }, { t: "bikeE", m: 45 }],
@@ -185,7 +183,7 @@ const WEEKS = [
     Fr: [{ t: "lr", m: 55 }],
     Sa: [{ t: "bikeQ", k: "thr", r: 3, m: 4, p: 2 }],
   } },
-  // W39 30.08. – Rennwoche Xanten (Fr frei)
+  // W38 30.08. – Rennwoche Xanten (Fr frei)
   { ph: "S", typ: "ol", days: {
     Mo: [{ t: "runq", k: "act", txt: "15' einlaufen · 4×3' im 10k-Tempo, 2' Trabpause · 10' auslaufen", dur: 43 }, { t: "gkA" }],
     Di: [{ t: "swim", k: "easy", txt: "20' locker (Freiwasser mit Neo, wenn möglich) + 4×30'' Renntempo", m: 900 }, { t: "bikeE", m: 45 }],
@@ -218,7 +216,7 @@ const LIGHT_TYPES = ["e", "r", "tp", "k"];
 function gkSets(w, day) {
   const wk = WEEKS[w - 1];
   if (day === "A") {
-    if (RACE_TYPES.includes(wk.typ) || LIGHT_TYPES.includes(wk.typ) || w >= 33) return 2;
+    if (RACE_TYPES.includes(wk.typ) || LIGHT_TYPES.includes(wk.typ) || w >= 32) return 2;
     return 3;
   }
   if (RACE_TYPES.includes(wk.typ)) return 0; // Rennwoche: GK-B entfällt
@@ -435,7 +433,7 @@ function bikeLong(s, w, Z) {
   const steps = ["15' locker einfahren"];
   if (s.ins) steps.push(intervalText(Z, s.ins));
   steps.push("Rest @ " + bikeTarget(Z, "z2"));
-  const note = w <= 13
+  const note = w <= 12
     ? "Indoor auf dem XXPRO mit ROUVY. Viel trinken, Ventilator an."
     : "Draußen, wenn das Wetter passt – sonst indoor mit max. ~100' und denselben Intervallen (indoor ist dichter, kürzer reicht).";
   const title = s.m >= 75 ? "Rad lang " + fmtTime(s.m) : "Rad " + s.m + "'";
